@@ -1,0 +1,96 @@
+Kontrola: lint, exit: 0
+
+> po-kapiemu-mvp@0.0.0 lint
+> oxlint
+
+Kontrola: test, exit: 0
+
+> po-kapiemu-mvp@0.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.10 C:/GitHub/Projects/Po_Kapiemu
+
+ ✓ server/aplikacja.test.mjs > API autoryzacji > odrzuca brak e-maila lub hasła kodem 401 51ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca tę samą odpowiedź dla nieistniejącego konta i błędnego hasła 281ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > ustawia HttpOnly i SameSite Strict po poprawnym logowaniu 12ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > ustawia Secure w trybie produkcyjnym 7ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zapisuje w bazie hash tokenu zamiast surowego tokenu 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca pustą sesję bez ciasteczka 8ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > czyści ciasteczko wygasłej lub nieprawidłowej sesji 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > wylogowuje wyłącznie bieżącą sesję 7ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 400 dla niepoprawnego JSON 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > nie ujawnia szczegółów błędu bazy 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > health zwraca 200 dla działającej bazy i 503 dla niedostępnej 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > odfiltrowuje nieznane role w odpowiedzi sesji 4ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > mapuje każdą rolę na właściwy zestaw uprawnień 5ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > łączy wiele ról bez utraty najmocniejszych uprawnień 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > widz nie może pisać ani głosować 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > wspierający widzi wszystkie przyszłe etapy 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > używa jawnego identyfikatora aktualnego kamienia 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > stosuje bezpieczny fallback po statusie 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > oznacza dokładnie jeden kamień jako obecny 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > oznacza poprzednie jako ukończone, a kolejne jako przyszłe 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > ogranicza postęp do zakresu 0–100 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > buduje klucz komentarzy z projektu i kroku 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > buduje klucz głosu z projektu i użytkownika 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > drzewo komentarzy zachowuje relacje rodziców 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > dopuszcza poziom 3, ale blokuje odpowiedź tworzącą poziom 4 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > zachowuje świadomie pustą listę wyróżnionych sekcji 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > ukrywa sekcje pozbawione danych 2ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > dojrzałość projektu > stosuje sugestię i zapisuje nową dojrzałość 178ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > dojrzałość projektu > pamięta odrzucenie sugestii po ponownym montowaniu 31ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > izoluje komentarze między projektami 24ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > izoluje komentarze między krokami instrukcji 15ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > moderacja nie przypina komentarza 30ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > izoluje głosy między projektami 12ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > izoluje głosy kont A i B 13ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > ukrywa wyniki przed głosem i pokazuje je po głosie 13ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > nie pozwala zmienić oddanego głosu 20ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > renderuje obraz opcji głosowania 10ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > galeria > renderuje film jako video w oknie dialogowym 46ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > galeria > bezpiecznie obsługuje pusty punkt galerii 4ms
+ ✓ src/App.test.tsx > dostęp do zablokowanego projektu > odblokowuje projekt po potwierdzeniu sesji 204ms
+ ✓ src/App.test.tsx > dostęp do zablokowanego projektu > pozostawia projekt zablokowany dla gościa 148ms
+
+ Test Files  4 passed (4)
+      Tests  41 passed (41)
+   Start at  12:51:32
+   Duration  2.74s (transform 703ms, setup 841ms, import 1.59s, tests 1.19s, environment 3.18s)
+
+Kontrola: typecheck, exit: 0
+Kontrola: build, exit: 0
+
+> po-kapiemu-mvp@0.0.0 build
+> tsc -b && vite build
+
+vite v8.1.5 building client environment for production...
+[2K
+transforming...✓ 84 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.47 kB │ gzip:   0.30 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/sora-latin-ext-wght-normal-CawQDOvP.woff2       15.54 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/sora-latin-wght-normal-DdqRvwsR.woff2           33.65 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-CnOlYd3h.css                              86.07 kB │ gzip:  16.78 kB
+dist/assets/index-3JzBarsN.js                              364.31 kB │ gzip: 109.98 kB
+
+✓ built in 225ms
+Kontrola: check:server, exit: 0
+
+> po-kapiemu-mvp@0.0.0 check:server
+> node --check server/aplikacja.mjs && node --check server/serwer.mjs && node --check server/utworzUzytkownika.mjs
+
+Kontrola: check:encoding, exit: 0
+
+> po-kapiemu-mvp@0.0.0 check:encoding
+> node scripts/check-encoding.mjs
+
+Kodowanie UTF-8: bez podejrzanych sekwencji.
