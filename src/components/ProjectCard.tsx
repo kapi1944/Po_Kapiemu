@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { nazwyKategorii, projects, type Project } from '../data/siteData';
 import { Icon } from './Icons';
+import { StatusBadge } from './ui/ElementyUI';
 import { useAutoryzacja } from '../moduly/auth/useAutoryzacja';
 
 const kluczZapisanychProjektow = 'pk-saved-projects';
@@ -45,7 +46,7 @@ export function ProjectCard({ project: projekt }: { project: Project }) {
   return <article className={`project-card category-${projekt.category} ${zablokowany ? 'locked' : ''}`}>
     <div className="project-visual">
       {projekt.image ? <img src={projekt.image} alt=""/> : <><div className="visual-grid"/><div className="visual-orb one"/><div className="visual-orb two"/><div className="visual-symbol">{projekt.title.slice(0,2).toUpperCase()}</div></>}
-      <div className="project-visual-meta"><span className="category-badge">{nazwyKategorii[projekt.category]}</span><span className="status-chip">{projekt.status}</span></div>
+      <div className="project-visual-meta"><span className="category-badge">{nazwyKategorii[projekt.category]}</span><StatusBadge status={projekt.status}/></div>
       <button type="button" className="bookmark-button" aria-label={zapisany ? `Usuń ${projekt.title} z zapisanych` : `Zapisz ${projekt.title}`} aria-pressed={zapisany} onClick={przelaczZapisanie}><Icon name="bookmark" size={15}/></button>
     </div>
     <div className="project-card-body">

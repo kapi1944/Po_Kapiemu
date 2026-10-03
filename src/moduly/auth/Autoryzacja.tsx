@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef
 import { kontekstAutoryzacji, type KontekstAutoryzacji } from './kontekstAutoryzacji';
 import type { Uzytkownik } from './portAutoryzacji';
 import { useAutoryzacja } from './useAutoryzacja';
+import { Przycisk } from '../../components/ui/ElementyUI';
 
 const komunikatNiedostepnosci = 'Usługa logowania jest niedostępna. Spróbuj ponownie.';
 
@@ -140,15 +141,15 @@ export function FormularzLogowania({ zamknij }: { zamknij: () => void }) {
     onCancel={zdarzenie => { zdarzenie.preventDefault(); zamknij(); }}
     onClick={zdarzenie => { if (zdarzenie.target === zdarzenie.currentTarget) zamknij(); }}
   >
-    <form className="formularz-logowania" onSubmit={obsluzWyslanie} aria-busy={wysylanie}>
+    <form className="formularz-logowania" onSubmit={obsluzWyslanie} aria-busy={wysylanie} aria-describedby={blad ? 'blad-logowania' : undefined}>
       <button className="formularz-logowania__zamknij" type="button" aria-label="Zamknij" onClick={zamknij}>×</button>
       <span className="section-kicker">STREFA UŻYTKOWNIKA</span>
       <h2 id="tytul-logowania">Zaloguj się</h2>
       <p>Podaj dane swojego konta.</p>
       <label>E-mail<input type="email" autoComplete="email" maxLength={254} value={email} onChange={zdarzenie => ustawEmail(zdarzenie.target.value)} required autoFocus/></label>
       <label>Hasło<input type="password" autoComplete="current-password" maxLength={72} value={haslo} onChange={zdarzenie => ustawHaslo(zdarzenie.target.value)} required/></label>
-      {blad && <p className="formularz-logowania__blad" role="alert">{blad}</p>}
-      <button className="button primary" type="submit" disabled={wysylanie}>{wysylanie ? 'Logowanie…' : 'Zaloguj się'}</button>
+      {blad && <p id="blad-logowania" className="formularz-logowania__blad" role="alert">{blad}</p>}
+      <Przycisk type="submit" ladowanie={wysylanie}>{wysylanie ? 'Logowanie…' : 'Zaloguj się'}</Przycisk>
     </form>
   </dialog>;
 }

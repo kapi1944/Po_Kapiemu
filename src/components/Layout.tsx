@@ -127,7 +127,7 @@ export function Layout() {
         </div>
       </header>
       <header className="mobile-header"><NavLink to="/" className="mobile-brand"><span className="brand-mark small">PK</span><strong>Po Kapiemu</strong></NavLink><button type="button" className="icon-button mobile-search" aria-label="Otwórz wyszukiwanie" aria-haspopup="dialog" aria-expanded={czyWyszukiwanieOtwarte} onClick={() => ustawCzyWyszukiwanieOtwarte(true)}><Icon name="search"/></button><button ref={przyciskMenu} className="icon-button" aria-controls="menu-glowne" aria-expanded={menuMobilneOtwarte} onClick={() => ustawMenuMobilneOtwarte(!menuMobilneOtwarte)} aria-label={menuMobilneOtwarte ? 'Zamknij menu' : 'Otwórz menu'}><Icon name="menu"/></button></header>
-      {bladSesji && <div className="komunikat-stanu-konta" role="alert"><p>{bladSesji}</p><button type="button" disabled={ladowanie} onClick={() => void ponowSesje()}>{ladowanie ? 'Sprawdzanie sesji…' : 'Sprawdź sesję ponownie'}</button></div>}
+      {bladSesji && <div className="komunikat-stanu-konta" role="alert"><p>{bladSesji}</p><button type="button" className="button secondary compact" disabled={ladowanie} onClick={() => void ponowSesje()}>{ladowanie ? 'Sprawdzanie sesji…' : 'Sprawdź sesję ponownie'}</button></div>}
       {czyMobile && ladowanie && <p className="komunikat-stanu-konta" role="status">Sprawdzanie sesji…</p>}
       {bladWylogowania && <p className="komunikat-stanu-konta" role="alert">{bladWylogowania}</p>}
       {bladMagazynu && <p className="komunikat-stanu-konta" role="status">{bladMagazynu}</p>}

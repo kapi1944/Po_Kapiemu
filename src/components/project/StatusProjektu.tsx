@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { StatusBadge } from '../ui/ElementyUI';
 import type { Project } from '../../data/siteData';
 import type { SzczegolyProjektu, StatusDojrzalosci } from '../../data/projectDetails';
 import type { UprawnieniaUzytkownika } from '../../moduly/auth/uprawnienia';
@@ -30,7 +31,7 @@ export function StatusProjektu({ projekt, szczegoly, uprawnienia }: { projekt:Pr
   return <>
     {bladZapisu && <p role="alert">{bladZapisu}</p>}
     <div className="metadane-projektu">
-      <span>Status: <b>{projekt.status}</b></span>
+      <span>Status: <StatusBadge status={projekt.status}/></span>
       <span>Dojrzałość: <b>{dojrzalosc.wartosc}</b></span>
       <span>Start: {szczegoly.rozpoczecie}</span>
       <span>Aktualizacja: {szczegoly.aktualizacja}</span>

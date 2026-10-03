@@ -16,6 +16,7 @@ import './moduly/auth/Autoryzacja.css';
 import './routes.css';
 import './readability.css';
 import './pages/ProjectDetailPage.css';
+import './design-system.css';
 
 export default function App() {
   return <DostawcaAutoryzacji><BrowserRouter><Routes><Route element={<Layout/>}>

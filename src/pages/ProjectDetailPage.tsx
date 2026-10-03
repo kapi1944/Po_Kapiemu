@@ -7,6 +7,7 @@ import { RenderowaneSekcjeProjektu } from '../components/project/RenderowaneSekc
 import { SelektorRoli } from '../components/project/RolaWidza';
 import { useRolaWidza, wyznaczUprawnieniaTestowe } from '../components/project/logikaRoliWidza';
 import { StatusProjektu } from '../components/project/StatusProjektu';
+import { PustyStan } from '../components/ui/ElementyUI';
 import { kluczKolejnosciSekcji, kluczWyroznionychSekcji, pobierzKolejnoscSekcji, pobierzWyroznioneSekcje } from '../components/project/logikaSekcji';
 import { useAutoryzacja } from '../moduly/auth/useAutoryzacja';
 import { wyznaczUprawnienia } from '../moduly/auth/uprawnienia';
@@ -109,7 +110,7 @@ export function ProjectDetailPage() {
       <div><span className="section-kicker">{projekt.eyebrow}</span><h1>{projekt.title}</h1><p>{projekt.description}</p>{szczegoly && <StatusProjektu key={projekt.slug} projekt={projekt} szczegoly={szczegoly} uprawnienia={uprawnienia}/>}</div>
       {projekt.image && <img src={projekt.image} alt=""/>}
     </header>
-    {!szczegoly && <p role="status">Szczegółowa dokumentacja tego projektu nie została jeszcze dodana.</p>}
+    {!szczegoly && <PustyStan tytul="Szczegółowa dokumentacja tego projektu nie została jeszcze dodana."/>}
     {bladZapisu && <p role="alert">{bladZapisu}</p>}
     {szczegoly && uprawnienia.mozeEdytowacProjekt && <button type="button" className="button secondary compact" aria-pressed={edycja} onClick={() => ustawEdycje(obecna => !obecna)}>{edycja ? 'Zakończ edycję układu' : 'Edytuj układ sekcji'}</button>}
     {sekcje.length > 0 && <nav className="nawigacja-sekcji-projektu" aria-label="Sekcje projektu">{sekcje.map(sekcja => <a key={sekcja.id} className={aktywna === sekcja.id ? 'aktywna' : ''} href={`#${sekcja.id}`} aria-current={aktywna === sekcja.id ? 'location' : undefined}>{sekcja.etykieta}</a>)}</nav>}

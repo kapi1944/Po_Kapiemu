@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { aktywnosci, contentItems, redakcyjneTresci, etykietyTypowMaterialowRecenzenckich, etykietyTypowTresci, poll, projects, reviews, type ProjectStatus } from '../data/siteData';
 import { BlokadaDlaGoscia } from './GuestLock';
 import { Icon } from './Icons';
@@ -7,10 +7,10 @@ import { KomunikatFunkcji } from './FeatureNotice';
 import { policzMaterialyDoPublikacji } from '../moduly/tresci/workflowPublikacji';
 
 const grupyStatusow: Array<{ etykieta:string; statusy:ProjectStatus[]; kolor:string }> = [
-  { etykieta:'W realizacji', statusy:['Przygotowanie','W realizacji','Testowanie','Dopracowywanie','Rozwijany dalej'], kolor:'var(--technical)' },
-  { etykieta:'W planach', statusy:['Pomysł','Planowanie'], kolor:'var(--blocks)' },
-  { etykieta:'Zakończone', statusy:['Ukończony'], kolor:'var(--experimental)' },
-  { etykieta:'Wstrzymane', statusy:['Wstrzymany'], kolor:'var(--muted)' },
+  { etykieta:'W realizacji', statusy:['Przygotowanie','W realizacji','Testowanie','Dopracowywanie','Rozwijany dalej'], kolor:'var(--status-aktywny)' },
+  { etykieta:'W planach', statusy:['Pomysł','Planowanie'], kolor:'var(--status-planowany)' },
+  { etykieta:'Zakończone', statusy:['Ukończony'], kolor:'var(--status-zakonczony)' },
+  { etykieta:'Wstrzymane', statusy:['Wstrzymany'], kolor:'var(--status-wstrzymany)' },
 ];
 
 export function PanelPodsumowania() {
