@@ -1,0 +1,149 @@
+Kontrola: lint, exit: 0
+
+> po-kapiemu-mvp@0.0.0 lint
+> oxlint
+
+Kontrola: test, exit: 0
+
+> po-kapiemu-mvp@0.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.10 C:/GitHub/Projects/Po_Kapiemu
+
+ ✓ server/aplikacja.test.mjs > API autoryzacji > odrzuca brak e-maila lub hasła kodem 401 55ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca tę samą odpowiedź dla nieistniejącego konta i błędnego hasła 313ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > ustawia HttpOnly i SameSite Strict po poprawnym logowaniu 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > ustawia Secure w trybie produkcyjnym 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zapisuje w bazie hash tokenu zamiast surowego tokenu 8ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca pustą sesję bez ciasteczka 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > czyści ciasteczko wygasłej lub nieprawidłowej sesji 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > wylogowuje wyłącznie bieżącą sesję 7ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 400 dla niepoprawnego JSON 7ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > nie ujawnia szczegółów błędu bazy 7ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > health zwraca 200 dla działającej bazy i 503 dla niedostępnej 10ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > odfiltrowuje nieznane role w odpowiedzi sesji 4ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > odrzuca zbyt duży JSON kodem 413 bez szczegółów wewnętrznych 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > nie potwierdza wylogowania i nie kasuje cookie przy błędzie usuwania sesji 4ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 404 dla brakującego zasobu /brak-pliku.pdf zamiast SPA 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 404 dla brakującego zasobu /assets/brak.js zamiast SPA 5ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 404 dla brakującego zasobu /assets/bez-rozszerzenia zamiast SPA 5ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zwraca 404 dla brakującego zasobu /api/brak zamiast SPA 9ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zachowuje deep-link SPA /projekty/po-kapiemu 10ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zachowuje deep-link SPA /szukaj?q=adapter 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > zachowuje deep-link SPA /nieznana-trasa 6ms
+ ✓ server/aplikacja.test.mjs > API autoryzacji > nie stosuje fallbacku SPA dla POST 5ms
+ ✓ src/moduly/tresci/workflowPublikacji.test.ts > kolejka publikacji > pomija publikacje oraz pomysły, liczy szkice, zaplanowane i gotowe 10ms
+ ✓ src/moduly/tresci/workflowPublikacji.test.ts > kolejka publikacji > uwzględnia publikację na wszystkich platformach 0ms
+ ✓ src/moduly/tresci/workflowPublikacji.test.ts > kolejka publikacji > dla bieżących danych wyklucza cztery opublikowane i uwzględnia szkic redakcyjny 1ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > rozróżnia awarię sesji od gościa i pozwala ponowić odczyt 72ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > mapuje każdą rolę na właściwy zestaw uprawnień 3ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > łączy wiele ról bez utraty najmocniejszych uprawnień 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > widz nie może pisać ani głosować 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > role i widoczność > wspierający widzi wszystkie przyszłe etapy 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > używa jawnego identyfikatora aktualnego kamienia 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > stosuje bezpieczny fallback po statusie 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > oznacza dokładnie jeden kamień jako obecny 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > oznacza poprzednie jako ukończone, a kolejne jako przyszłe 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > status projektu > ogranicza postęp do zakresu 0–100 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > buduje klucz komentarzy z projektu i kroku 1ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > buduje klucz głosu z projektu i użytkownika 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > drzewo komentarzy zachowuje relacje rodziców 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > dopuszcza poziom 3, ale blokuje odpowiedź tworzącą poziom 4 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > zachowuje świadomie pustą listę wyróżnionych sekcji 0ms
+ ✓ src/components/project/logikaProjektu.test.tsx > izolacja danych i puste sekcje > ukrywa sekcje pozbawione danych 1ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > dojrzałość projektu > stosuje sugestię i zapisuje nową dojrzałość 129ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > dojrzałość projektu > pamięta odrzucenie sugestii po ponownym montowaniu 20ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > izoluje komentarze między projektami 22ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > izoluje komentarze między krokami instrukcji 14ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > komentarze projektu > moderacja nie przypina komentarza 25ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > izoluje głosy między projektami 13ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > nie usuwa konta po nieudanym wylogowaniu: sieć 32ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > nie usuwa konta po nieudanym wylogowaniu: HTTP 43ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > izoluje głosy kont A i B 11ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > ukrywa wyniki przed głosem i pokazuje je po głosie 10ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > nie pozwala zmienić oddanego głosu 14ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > głosowania > renderuje obraz opcji głosowania 6ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > galeria > renderuje film jako video w oknie dialogowym 37ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > galeria > bezpiecznie obsługuje pusty punkt galerii 2ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > gość nie widzi Ty przy komentarzu bez identyfikatora autora 5ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > oznacza Ty wyłącznie dla uwierzytelnionego autora 6ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > nie ujawnia gościowi oczekujących komentarzy bez autorId 1ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > odmowa odczytu układu daje ustawienia domyślne 1ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > odmowa zapisu komentarza zachowuje wpis w pamięci i pokazuje ograniczenie 12ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > pokazuje właściwy błąd logowania HTTP 401 171ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > pokazuje właściwy błąd logowania HTTP 429 46ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > odmowa zapisu głosu nie powoduje wyjątku i pokazuje ograniczenie 12ms
+ ✓ src/components/project/komponentyProjektu.test.tsx > stabilizacja komentarzy i magazynu > odmowa zapisu dojrzałości zachowuje zmianę w pamięci i pokazuje ograniczenie 16ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > pokazuje właściwy błąd logowania HTTP 502 47ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > obsługuje odrzucenie sieci i niepoprawną odpowiedź sesji 31ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > logowanie obsługuje błąd sieć i odblokowuje formularz 35ms
+ ✓ src/moduly/auth/Autoryzacja.test.tsx > awarie autoryzacji > logowanie obsługuje błąd format i odblokowuje formularz 25ms
+ ✓ src/App.test.tsx > dostęp do zablokowanego projektu > odblokowuje projekt po potwierdzeniu sesji 150ms
+ ✓ src/App.test.tsx > dostęp do zablokowanego projektu > pozostawia projekt zablokowany dla gościa 71ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > karta LAB daje link zalogowanemu 385ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > karta LAB nadal nie daje linku gościowi 141ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > jawnie obsługuje brak szczegółów /projekty/videdit-studio 72ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > jawnie obsługuje brak szczegółów /projekty/echo 59ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > pusta lista projektów oferuje przywrócenie pełnej listy 221ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > Start nie zasłania publicznych projektów ani recenzji i oznacza dane demo 326ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > niedostępny magazyn nie blokuje Start i pokazuje ograniczenie zapisu motywu 101ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > bookmark przy odmowie zapisu pokazuje ograniczenie i zachowuje zmianę w pamięci 252ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > odmowa zapisu układu i wyróżnienia nie blokuje edycji 398ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > porównanie z 0 produktami nie udaje wyboru wielu 26ms
+ ✓ src/Stabilizacja.test.tsx > regresje widoków > porównanie z 1 produktami nie udaje wyboru wielu 24ms
+ ✓ src/Stabilizacja.test.tsx > klawiatura wyszukiwania i menu > umieszcza focus w polu, zawija Tab i Shift+Tab oraz przywraca element otwierający 239ms
+ ✓ src/Stabilizacja.test.tsx > klawiatura wyszukiwania i menu > na mobile udostępnia wyszukiwanie i zamyka menu Escape z powrotem focusu 111ms
+
+ Test Files  7 passed (7)
+      Tests  83 passed (83)
+   Start at  13:40:53
+   Duration  4.84s (transform 1.11s, setup 1.86s, import 2.46s, tests 3.98s, environment 7.26s)
+
+Kontrola: typecheck, exit: 0
+Kontrola: build, exit: 0
+
+> po-kapiemu-mvp@0.0.0 build
+> tsc -b && vite build
+
+vite v8.1.5 building client environment for production...
+[2K
+transforming...✓ 84 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.47 kB │ gzip:   0.30 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/sora-latin-ext-wght-normal-CawQDOvP.woff2       15.54 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/sora-latin-wght-normal-DdqRvwsR.woff2           33.65 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-BxBoV2jO.css                              86.60 kB │ gzip:  16.89 kB
+dist/assets/index-BOBmwEw6.js                              369.70 kB │ gzip: 111.47 kB
+
+✓ built in 197ms
+Kontrola: check:server, exit: 0
+
+> po-kapiemu-mvp@0.0.0 check:server
+> node --check server/aplikacja.mjs && node --check server/serwer.mjs && node --check server/utworzUzytkownika.mjs
+
+Kontrola: check:encoding, exit: 0
+
+> po-kapiemu-mvp@0.0.0 check:encoding
+> node scripts/check-encoding.mjs
+
+Kodowanie UTF-8: bez podejrzanych sekwencji.
+git diff --check: exit 0
+warning: in the working copy of 'server/aplikacja.test.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/project/GlosowanieProjektu.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/project/KomentarzeProjektu.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/project/StatusProjektu.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/project/logikaDojrzalosci.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/project/logikaSekcji.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/moduly/auth/Autoryzacja.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/moduly/auth/kontekstAutoryzacji.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/moduly/wyszukiwanie/SzybkieWyszukiwanie.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/ProjectDetailPage.tsx', LF will be replaced by CRLF the next time Git touches it

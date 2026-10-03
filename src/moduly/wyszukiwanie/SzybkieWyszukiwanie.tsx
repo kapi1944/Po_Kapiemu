@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icons';
 import { etykietyTypowTresci } from '../../data/siteData';
@@ -13,32 +14,45 @@ function grupujWyniki(wyniki: WynikWyszukiwania[]) {
   }, {});
 }
 
-export function SzybkieWyszukiwanie() {
-  const [otwarte, ustawOtwarte] = useState(false);
+export function SzybkieWyszukiwanie({ otwarte, ustawOtwarte }: { otwarte: boolean; ustawOtwarte: (otwarte: boolean) => void }) {
   const [fraza, ustawFraze] = useState('');
   const [aktywnyIndeks, ustawAktywnyIndeks] = useState(0);
   const poleWyszukiwaniaRef = useRef<HTMLInputElement>(null);
+  const okno = useRef<HTMLDialogElement>(null);
   const nawiguj = useNavigate();
   const lokalizacja = useLocation();
   const frazaZAdresu = pobierzFrazeZParametrowWyszukiwania(lokalizacja.search);
   const otworzOverlay = useCallback(() => {
     if (lokalizacja.pathname === '/szukaj') ustawFraze(frazaZAdresu);
     ustawOtwarte(true);
-  }, [frazaZAdresu, lokalizacja.pathname]);
+  }, [frazaZAdresu, lokalizacja.pathname, ustawOtwarte]);
   const wyniki = useMemo(() => wyszukaj(fraza), [fraza]);
   const grupyWynikow = useMemo(() => grupujWyniki(wyniki), [wyniki]);
 
   useEffect(() => {
     const obsluzSkrot = (zdarzenie: globalThis.KeyboardEvent) => {
-      if (zdarzenie.ctrlKey && zdarzenie.key.toLowerCase() === 'k') { zdarzenie.preventDefault(); otworzOverlay(); }
-      if (zdarzenie.key === 'Escape') ustawOtwarte(false);
+      if (zdarzenie.ctrlKey && zdarzenie.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { zdarzenie.preventDefault(); otworzOverlay(); }
     };
     document.addEventListener('keydown', obsluzSkrot);
     return () => document.removeEventListener('keydown', obsluzSkrot);
   }, [otworzOverlay]);
 
-  useEffect(() => { if (otwarte) poleWyszukiwaniaRef.current?.focus(); }, [otwarte]);
+  useEffect(() => {
+    const dialog = okno.current;
+    if (!otwarte || !dialog) return;
+    const otwierajacy = document.activeElement as HTMLElement | null;
+    const poprzedniOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    poleWyszukiwaniaRef.current?.focus();
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = poprzedniOverflow;
+      otwierajacy?.focus();
+    };
+  }, [otwarte]);
   useEffect(() => { ustawAktywnyIndeks(0); }, [fraza]);
+  useEffect(() => { if (otwarte && lokalizacja.pathname === '/szukaj') ustawFraze(frazaZAdresu); }, [otwarte, frazaZAdresu, lokalizacja.pathname]);
 
   const otworzWynik = (wynik: WynikWyszukiwania) => { nawiguj(wynik.url); ustawOtwarte(false); };
   const obsluzKlawiszPola = (zdarzenie: KeyboardEvent<HTMLInputElement>) => {
@@ -48,10 +62,17 @@ export function SzybkieWyszukiwanie() {
     if (zdarzenie.key === 'Enter') { zdarzenie.preventDefault(); otworzWynik(wyniki[aktywnyIndeks]); }
   };
 
-  return <>
-    <button type="button" className="topbar-search" aria-haspopup="dialog" aria-expanded={otwarte} onClick={otworzOverlay}><Icon name="search" size={16}/><span>Szukaj projektów, pomysłów…</span><kbd>Ctrl K</kbd></button>
-    {otwarte && <div className="wyszukiwanie-overlay" role="presentation" onMouseDown={() => ustawOtwarte(false)}>
-      <section className="paleta-wyszukiwania" role="dialog" aria-modal="true" aria-labelledby="tytul-szybkiego-wyszukiwania" onMouseDown={zdarzenie => zdarzenie.stopPropagation()}>
+  const utrzymajFocus = (zdarzenie: KeyboardEvent<HTMLDialogElement>) => {
+    if (zdarzenie.key !== 'Tab') return;
+    const elementy = Array.from(zdarzenie.currentTarget.querySelectorAll<HTMLElement>('input, button:not(:disabled)'));
+    const pierwszy = elementy[0];
+    const ostatni = elementy.at(-1);
+    if (zdarzenie.shiftKey && document.activeElement === pierwszy) { zdarzenie.preventDefault(); ostatni?.focus(); }
+    else if (!zdarzenie.shiftKey && document.activeElement === ostatni) { zdarzenie.preventDefault(); pierwszy?.focus(); }
+  };
+
+  return otwarte ? createPortal(<dialog ref={okno} className="wyszukiwanie-overlay" aria-modal="true" aria-labelledby="tytul-szybkiego-wyszukiwania" onKeyDown={utrzymajFocus} onCancel={zdarzenie => { zdarzenie.preventDefault(); ustawOtwarte(false); }} onMouseDown={zdarzenie => { if (zdarzenie.target === zdarzenie.currentTarget) ustawOtwarte(false); }}>
+      <section className="paleta-wyszukiwania">
         <h1 className="tylko-dla-czytnika" id="tytul-szybkiego-wyszukiwania">Szybkie wyszukiwanie</h1>
         <div className="paleta-wyszukiwania__pole"><Icon name="search" size={18}/><input ref={poleWyszukiwaniaRef} value={fraza} onChange={zdarzenie => ustawFraze(zdarzenie.target.value)} onKeyDown={obsluzKlawiszPola} placeholder="Szukaj projektów, treści i recenzji…" aria-label="Szukaj" aria-controls="wyniki-szybkiego-wyszukiwania" aria-activedescendant={wyniki[aktywnyIndeks] ? 'wynik-' + wyniki[aktywnyIndeks].id : undefined}/><kbd>Esc</kbd></div>
         <div className="paleta-wyszukiwania__wyniki" id="wyniki-szybkiego-wyszukiwania" role="listbox" aria-label="Wyniki wyszukiwania">
@@ -64,6 +85,5 @@ export function SzybkieWyszukiwanie() {
         </div>
         <div className="paleta-wyszukiwania__stopka"><span><kbd>↑↓</kbd> nawigacja <kbd>↵</kbd> otwórz</span><button type="button" className="paleta-wyszukiwania__wszystkie" onClick={() => { nawiguj('/szukaj?q=' + encodeURIComponent(fraza)); ustawOtwarte(false); }}>Otwórz wszystkie wyniki</button></div>
       </section>
-    </div>}
-  </>;
+    </dialog>, document.body) : null;
 }

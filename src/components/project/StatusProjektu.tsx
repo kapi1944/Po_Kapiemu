@@ -11,6 +11,7 @@ function wyznaczSugestie(szczegoly: SzczegolyProjektu): StatusDojrzalosci {
 
 export function StatusProjektu({ projekt, szczegoly, uprawnienia }: { projekt:Project; szczegoly:SzczegolyProjektu; uprawnienia:UprawnieniaUzytkownika }) {
   const [dojrzalosc, ustawDojrzalosc] = useState(() => pobierzStanDojrzalosci(projekt.slug, szczegoly.dojrzalosc));
+  const [bladZapisu, ustawBladZapisu] = useState('');
   const kamienie = useMemo(() => wyznaczStanyKamieni(projekt.status, szczegoly), [projekt.status, szczegoly]);
   const kolejne = useMemo(() => pobierzWidocznePrzyszleEtapy(szczegoly.przyszleEtapy, uprawnienia), [szczegoly.przyszleEtapy, uprawnienia]);
   const postep = ograniczPostep(projekt.progress);
@@ -23,10 +24,11 @@ export function StatusProjektu({ projekt, szczegoly, uprawnienia }: { projekt:Pr
   const zmienDojrzalosc = (wartosc: StatusDojrzalosci, stanSugestii: 'zastosowana' | 'odrzucona') => {
     const nowyStan = { wartosc, sugestia:stanSugestii };
     ustawDojrzalosc(nowyStan);
-    zapiszStanDojrzalosci(projekt.slug, nowyStan);
+    ustawBladZapisu(zapiszStanDojrzalosci(projekt.slug, nowyStan) ? '' : 'Dojrzałość zmieniono tylko na tej stronie. Zapis lokalny jest niedostępny.');
   };
 
   return <>
+    {bladZapisu && <p role="alert">{bladZapisu}</p>}
     <div className="metadane-projektu">
       <span>Status: <b>{projekt.status}</b></span>
       <span>Dojrzałość: <b>{dojrzalosc.wartosc}</b></span>

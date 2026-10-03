@@ -20,9 +20,10 @@ export function kluczDojrzalosci(slug: string) {
   return `pk-project-maturity-v2:${slug}`;
 }
 
-export function pobierzStanDojrzalosci(slug: string, domyslna: StatusDojrzalosci, magazyn: Storage = localStorage): StanDojrzalosci {
+export function pobierzStanDojrzalosci(slug: string, domyslna: StatusDojrzalosci, magazyn?: Storage): StanDojrzalosci {
   try {
-    const zapis = magazyn.getItem(kluczDojrzalosci(slug));
+    const miejsceZapisu = magazyn ?? localStorage;
+    const zapis = miejsceZapisu.getItem(kluczDojrzalosci(slug));
     if (zapis) {
       const dane = JSON.parse(zapis) as Partial<StanDojrzalosci>;
       if (dozwoloneDojrzalosci.has(dane.wartosc as StatusDojrzalosci) && dozwoloneStanySugestii.has(dane.sugestia as StanDojrzalosci['sugestia'])) {
@@ -30,10 +31,10 @@ export function pobierzStanDojrzalosci(slug: string, domyslna: StatusDojrzalosci
       }
     }
 
-    const staryZapis = magazyn.getItem(`pk-dojrzalosc-${slug}`);
+    const staryZapis = miejsceZapisu.getItem(`pk-dojrzalosc-${slug}`);
     if (staryZapis === 'zaakceptowana' || staryZapis === 'odrzucona') {
       const stan: StanDojrzalosci = { wartosc:domyslna, sugestia:staryZapis === 'zaakceptowana' ? 'zastosowana' : 'odrzucona' };
-      magazyn.setItem(kluczDojrzalosci(slug), JSON.stringify(stan));
+      try { miejsceZapisu.setItem(kluczDojrzalosci(slug), JSON.stringify(stan)); } catch { /* Odczyt migracji pozostaje dostępny bez zapisu. */ }
       return stan;
     }
   } catch {
@@ -42,6 +43,7 @@ export function pobierzStanDojrzalosci(slug: string, domyslna: StatusDojrzalosci
   return { wartosc:domyslna, sugestia:'oczekujaca' };
 }
 
-export function zapiszStanDojrzalosci(slug: string, stan: StanDojrzalosci, magazyn: Storage = localStorage) {
-  magazyn.setItem(kluczDojrzalosci(slug), JSON.stringify(stan));
+export function zapiszStanDojrzalosci(slug: string, stan: StanDojrzalosci, magazyn?: Storage) {
+  try { (magazyn ?? localStorage).setItem(kluczDojrzalosci(slug), JSON.stringify(stan)); return true; }
+  catch { return false; }
 }

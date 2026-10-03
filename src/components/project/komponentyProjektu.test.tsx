@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { GlosowanieProjektu as DaneGlosowania, PunktGalerii, SzczegolyProjektu } from '../../data/projectDetails';
 import type { Project } from '../../data/siteData';
 import type { Uzytkownik } from '../../moduly/auth/portAutoryzacji';
@@ -9,6 +9,7 @@ import { GlosowanieProjektu } from './GlosowanieProjektu';
 import { KomentarzeProjektu } from './KomentarzeProjektu';
 import { kluczKomentarzy } from './logikaKomentarzy';
 import { StatusProjektu } from './StatusProjektu';
+import { pobierzKolejnoscSekcji, pobierzWyroznioneSekcje } from './logikaSekcji';
 
 const uzytkownikA: Uzytkownik = {
   id:'konto-a',
@@ -198,5 +199,55 @@ describe('galeria', () => {
   it('bezpiecznie obsługuje pusty punkt galerii', () => {
     render(<GaleriaProjektu punkty={[{ id:'pusty', data:'2026-01-01', tytul:'Pusty punkt', media:[] }]}/>);
     expect(screen.getByText('Ten punkt galerii nie zawiera jeszcze mediów.')).toBeInTheDocument();
+  });
+});
+
+
+describe('stabilizacja komentarzy i magazynu', () => {
+  it('gość nie widzi Ty przy komentarzu bez identyfikatora autora', () => {
+    render(<KomentarzeProjektu projectSlug="po-kapiemu" context="project" uzytkownik={null} uprawnienia={{ ...uprawnieniaUzytkownika, mozeKomentowac:false }}/>);
+    expect(screen.getByText('Kapi · Autor projektu')).toBeInTheDocument();
+    expect(screen.queryByText(/ · Ty/)).not.toBeInTheDocument();
+  });
+  it('oznacza Ty wyłącznie dla uwierzytelnionego autora', () => {
+    localStorage.setItem(kluczKomentarzy('projekt', 'project'), JSON.stringify([
+      { id:'wlasny', autor:'Anna', autorId:'konto-a', tresc:'Własny', stanModeracji:'zatwierdzony' },
+      { id:'obcy', autor:'Bartek', autorId:'konto-b', tresc:'Obcy', stanModeracji:'zatwierdzony' },
+    ]));
+    render(<KomentarzeProjektu projectSlug="projekt" context="project" uzytkownik={uzytkownikA} uprawnienia={uprawnieniaUzytkownika}/>);
+    expect(screen.getByText('Anna · Ty')).toBeInTheDocument();
+    expect(screen.getByText('Bartek')).toBeInTheDocument();
+  });
+  it('nie ujawnia gościowi oczekujących komentarzy bez autorId', () => {
+    localStorage.setItem(kluczKomentarzy('projekt', 'project'), JSON.stringify([{ id:'oczekujacy', autor:'Kapi', tresc:'Ukryta treść', stanModeracji:'oczekujacy' }]));
+    render(<KomentarzeProjektu projectSlug="projekt" context="project" uzytkownik={null} uprawnienia={{ ...uprawnieniaUzytkownika, mozeKomentowac:false }}/>);
+    expect(screen.queryByText('Ukryta treść')).not.toBeInTheDocument();
+  });
+  it('odmowa odczytu układu daje ustawienia domyślne', () => {
+    const magazyn = { getItem:() => { throw new Error('odmowa'); } } as unknown as Storage;
+    expect(pobierzKolejnoscSekcji('projekt', ['a', 'b'], ['b', 'a'], magazyn)).toEqual(['b', 'a']);
+    expect(pobierzWyroznioneSekcje('projekt', ['a', 'b'], ['a'], magazyn)).toEqual(['a']);
+  });
+  it('odmowa zapisu komentarza zachowuje wpis w pamięci i pokazuje ograniczenie', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('pełny'); });
+    render(<KomentarzeProjektu projectSlug="projekt" context="project" uzytkownik={uzytkownikA} uprawnienia={uprawnieniaUzytkownika}/>);
+    fireEvent.change(screen.getByLabelText('Komentarz'), { target:{ value:'Treść lokalna' } });
+    fireEvent.click(screen.getByRole('button', { name:'Opublikuj' }));
+    expect(screen.getByText('Treść lokalna')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Zapis lokalny jest niedostępny');
+  });
+  it('odmowa zapisu głosu nie powoduje wyjątku i pokazuje ograniczenie', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('pełny'); });
+    render(<GlosowanieProjektu projectSlug="projekt" glosowania={glosowanie} uzytkownik={uzytkownikA} uprawnienia={uprawnieniaUzytkownika}/>);
+    fireEvent.click(screen.getByRole('button', { name:'Opcja A' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Głos jest tylko na tej stronie');
+    expect(screen.getByRole('button', { name:/Opcja A/ })).toBeDisabled();
+  });
+  it('odmowa zapisu dojrzałości zachowuje zmianę w pamięci i pokazuje ograniczenie', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('pełny'); });
+    render(<StatusProjektu projekt={projekt} szczegoly={szczegoly} uprawnienia={uprawnieniaAutora}/>);
+    fireEvent.click(screen.getByRole('button', { name:'Zastosuj sugestię' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Zapis lokalny jest niedostępny');
+    expect(screen.getByText('Prototyp działający')).toBeInTheDocument();
   });
 });

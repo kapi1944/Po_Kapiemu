@@ -1,7 +1,10 @@
 // @vitest-environment node
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { hashujToken, utworzAplikacje } from './aplikacja.mjs';
 
 const konfiguracjaTestowa = {
@@ -12,10 +15,15 @@ const konfiguracjaTestowa = {
 };
 
 let hashPoprawnegoHasla;
+let katalogFrontendu;
 
 beforeAll(async () => {
   hashPoprawnegoHasla = await bcrypt.hash('bardzo-dlugie-haslo', 4);
+  katalogFrontendu = await mkdtemp(path.join(tmpdir(), 'po-kapiemu-test-'));
+  await writeFile(path.join(katalogFrontendu, 'index.html'), '<!doctype html><title>Test SPA</title>');
 });
+
+afterAll(async () => { await rm(katalogFrontendu, { recursive:true, force:true }); });
 
 function konto(role = ['uzytkownik']) {
   return {
@@ -34,7 +42,7 @@ function utworzPule(obsluga) {
 function aplikacjaZPula(obsluga, nadpisanie = {}) {
   const pula = utworzPule(obsluga);
   return {
-    aplikacja:utworzAplikacje({ pula, konfiguracja:{ ...konfiguracjaTestowa, ...nadpisanie } }),
+    aplikacja:utworzAplikacje({ pula, konfiguracja:{ ...konfiguracjaTestowa, ...nadpisanie }, katalogFrontendu }),
     pula,
   };
 }
@@ -191,5 +199,42 @@ describe('API autoryzacji', () => {
     const odpowiedz = await request(aplikacja).get('/api/auth/session').set('Cookie', 'pk_sesja=token');
 
     expect(odpowiedz.body.uzytkownik.role).toEqual(['administrator']);
+  });
+
+  it('odrzuca zbyt duży JSON kodem 413 bez szczegółów wewnętrznych', async () => {
+    const { aplikacja, pula } = aplikacjaZPula(async () => ({ rows:[] }));
+    const odpowiedz = await request(aplikacja).post('/api/auth/login').send({ haslo:'x'.repeat(11000) });
+    expect(odpowiedz.status).toBe(413);
+    expect(odpowiedz.body).toEqual({ blad:'Żądanie jest zbyt duże.' });
+    expect(pula.query).not.toHaveBeenCalled();
+  });
+
+  it('nie potwierdza wylogowania i nie kasuje cookie przy błędzie usuwania sesji', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { aplikacja } = aplikacjaZPula(async () => { throw new Error('tajny błąd'); });
+    const odpowiedz = await request(aplikacja).post('/api/auth/logout').set('Cookie', 'pk_sesja=token');
+    expect(odpowiedz.status).toBe(500);
+    expect(odpowiedz.headers['set-cookie']).toBeUndefined();
+    expect(odpowiedz.text).not.toContain('tajny');
+  });
+
+  it.each(['/brak-pliku.pdf', '/assets/brak.js', '/assets/bez-rozszerzenia', '/api/brak'])('zwraca 404 dla brakującego zasobu %s zamiast SPA', async sciezka => {
+    const { aplikacja } = aplikacjaZPula(async () => ({ rows:[] }), { czyProdukcja:true });
+    const odpowiedz = await request(aplikacja).get(sciezka).set('Accept', '*/*');
+    expect(odpowiedz.status).toBe(404);
+    expect(odpowiedz.type).toBe('application/json');
+  });
+
+  it.each(['/projekty/po-kapiemu', '/szukaj?q=adapter', '/nieznana-trasa'])('zachowuje deep-link SPA %s', async sciezka => {
+    const { aplikacja } = aplikacjaZPula(async () => ({ rows:[] }), { czyProdukcja:true });
+    const odpowiedz = await request(aplikacja).get(sciezka).set('Accept', 'text/html');
+    expect(odpowiedz.status).toBe(200);
+    expect(odpowiedz.type).toBe('text/html');
+    expect(odpowiedz.text).toContain('Test SPA');
+  });
+
+  it('nie stosuje fallbacku SPA dla POST', async () => {
+    const { aplikacja } = aplikacjaZPula(async () => ({ rows:[] }), { czyProdukcja:true });
+    expect((await request(aplikacja).post('/projekty/po-kapiemu').set('Accept', 'text/html')).status).toBe(404);
   });
 });

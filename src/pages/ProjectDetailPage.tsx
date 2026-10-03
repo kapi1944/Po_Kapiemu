@@ -39,6 +39,7 @@ export function ProjectDetailPage() {
   const [przeciagany, ustawPrzeciagany] = useState<string>();
   const [edycja, ustawEdycje] = useState(false);
   const [aktywna, ustawAktywna] = useState('');
+  const [bladZapisu, ustawBladZapisu] = useState('');
 
   useEffect(() => {
     if (!projekt) return;
@@ -74,7 +75,8 @@ export function ProjectDetailPage() {
 
   const zapiszKolejnosc = (nowa: string[]) => {
     ustawKolejnosc(nowa);
-    localStorage.setItem(kluczKolejnosciSekcji(projekt.slug), JSON.stringify(nowa));
+    try { localStorage.setItem(kluczKolejnosciSekcji(projekt.slug), JSON.stringify(nowa)); ustawBladZapisu(''); }
+    catch { ustawBladZapisu('Układ zmieniono tylko na tej stronie. Zapis lokalny jest niedostępny.'); }
   };
   const przesun = (id: string, kierunek: -1 | 1) => {
     const indeks = kolejnosc.indexOf(id);
@@ -97,7 +99,8 @@ export function ProjectDetailPage() {
   const zmienWyroznienie = (id: string) => {
     const nowe = wyroznione.includes(id) ? wyroznione.filter(element => element !== id) : [...wyroznione, id];
     ustawWyroznione(nowe);
-    localStorage.setItem(kluczWyroznionychSekcji(projekt.slug), JSON.stringify(nowe));
+    try { localStorage.setItem(kluczWyroznionychSekcji(projekt.slug), JSON.stringify(nowe)); ustawBladZapisu(''); }
+    catch { ustawBladZapisu('Wyróżnienie zmieniono tylko na tej stronie. Zapis lokalny jest niedostępny.'); }
   };
 
   return <div className={`page-wrap inner-page strona-projektu category-${projekt.category}`}>
@@ -106,6 +109,8 @@ export function ProjectDetailPage() {
       <div><span className="section-kicker">{projekt.eyebrow}</span><h1>{projekt.title}</h1><p>{projekt.description}</p>{szczegoly && <StatusProjektu key={projekt.slug} projekt={projekt} szczegoly={szczegoly} uprawnienia={uprawnienia}/>}</div>
       {projekt.image && <img src={projekt.image} alt=""/>}
     </header>
+    {!szczegoly && <p role="status">Szczegółowa dokumentacja tego projektu nie została jeszcze dodana.</p>}
+    {bladZapisu && <p role="alert">{bladZapisu}</p>}
     {szczegoly && uprawnienia.mozeEdytowacProjekt && <button type="button" className="button secondary compact" aria-pressed={edycja} onClick={() => ustawEdycje(obecna => !obecna)}>{edycja ? 'Zakończ edycję układu' : 'Edytuj układ sekcji'}</button>}
     {sekcje.length > 0 && <nav className="nawigacja-sekcji-projektu" aria-label="Sekcje projektu">{sekcje.map(sekcja => <a key={sekcja.id} className={aktywna === sekcja.id ? 'aktywna' : ''} href={`#${sekcja.id}`} aria-current={aktywna === sekcja.id ? 'location' : undefined}>{sekcja.etykieta}</a>)}</nav>}
     <RenderowaneSekcjeProjektu sekcje={sekcje} wyroznione={wyroznione} trybEdycji={edycja && uprawnienia.mozeEdytowacProjekt} przesun={przesun} zmienWyroznienie={zmienWyroznienie} rozpocznijPrzeciaganie={ustawPrzeciagany} upusc={upusc}/>

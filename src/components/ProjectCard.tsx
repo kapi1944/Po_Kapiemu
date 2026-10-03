@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { nazwyKategorii, projects, type Project } from '../data/siteData';
 import { Icon } from './Icons';
+import { useAutoryzacja } from '../moduly/auth/useAutoryzacja';
 
 const kluczZapisanychProjektow = 'pk-saved-projects';
 const domyslneSlugiZapisanychProjektow = projects.filter(projekt => projekt.saved).map(projekt => projekt.slug);
@@ -21,32 +22,37 @@ function pobierzSlugiZapisanychProjektow() {
 function zapiszSlugiZapisanychProjektow(slugi: string[]) {
   try {
     window.localStorage.setItem(kluczZapisanychProjektow, JSON.stringify(slugi));
+    return true;
   } catch {
-    // Brak dostępu do localStorage nie blokuje działania bookmarka w bieżącej sesji.
+    return false;
   }
 }
 
-export function ProjectCard({ project }: { project: Project }) {
-  const [zapisany, ustawZapisany] = useState(() => pobierzSlugiZapisanychProjektow().includes(project.slug));
-  const sygnalSpolecznosciowy = project.commentsCount ? `${project.commentsCount} komentarzy` : 'Cisza na razie';
-  const przelaczZapisanie = () => ustawZapisany(obecny => {
+export function ProjectCard({ project: projekt }: { project: Project }) {
+  const { uzytkownik } = useAutoryzacja();
+  const [bladZapisu, ustawBladZapisu] = useState('');
+  const zablokowany = projekt.locked && !uzytkownik;
+  const [zapisany, ustawZapisany] = useState(() => pobierzSlugiZapisanychProjektow().includes(projekt.slug));
+  const sygnalSpolecznosciowy = projekt.commentsCount ? `${projekt.commentsCount} komentarzy` : 'Cisza na razie';
+  const przelaczZapisanie = () => {
     const slugi = new Set(pobierzSlugiZapisanychProjektow());
-    if (obecny) slugi.delete(project.slug);
-    else slugi.add(project.slug);
-    zapiszSlugiZapisanychProjektow([...slugi]);
-    return !obecny;
-  });
+    if (zapisany) slugi.delete(projekt.slug);
+    else slugi.add(projekt.slug);
+    ustawBladZapisu(zapiszSlugiZapisanychProjektow([...slugi]) ? '' : 'Bookmark zmieniono tylko na tej stronie. Zapis lokalny jest niedostępny.');
+    ustawZapisany(!zapisany);
+  };
 
-  return <article className={`project-card category-${project.category} ${project.locked ? 'locked' : ''}`}>
+  return <article className={`project-card category-${projekt.category} ${zablokowany ? 'locked' : ''}`}>
     <div className="project-visual">
-      {project.image ? <img src={project.image} alt=""/> : <><div className="visual-grid"/><div className="visual-orb one"/><div className="visual-orb two"/><div className="visual-symbol">{project.title.slice(0,2).toUpperCase()}</div></>}
-      <div className="project-visual-meta"><span className="category-badge">{nazwyKategorii[project.category]}</span><span className="status-chip">{project.status}</span></div>
-      <button type="button" className="bookmark-button" aria-label={zapisany ? `Usuń ${project.title} z zapisanych` : `Zapisz ${project.title}`} aria-pressed={zapisany} onClick={przelaczZapisanie}><Icon name="bookmark" size={15}/></button>
+      {projekt.image ? <img src={projekt.image} alt=""/> : <><div className="visual-grid"/><div className="visual-orb one"/><div className="visual-orb two"/><div className="visual-symbol">{projekt.title.slice(0,2).toUpperCase()}</div></>}
+      <div className="project-visual-meta"><span className="category-badge">{nazwyKategorii[projekt.category]}</span><span className="status-chip">{projekt.status}</span></div>
+      <button type="button" className="bookmark-button" aria-label={zapisany ? `Usuń ${projekt.title} z zapisanych` : `Zapisz ${projekt.title}`} aria-pressed={zapisany} onClick={przelaczZapisanie}><Icon name="bookmark" size={15}/></button>
     </div>
     <div className="project-card-body">
-      <h3>{project.locked ? project.title : <Link to={`/projekty/${project.slug}`}>{project.title}</Link>}</h3><p>{project.description}</p>
-      <div className="project-progress-label"><span>Postęp</span><strong>{project.progress}%</strong></div>
-      <div className="progress-track" aria-label={`Postęp: ${project.progress}%`}><span style={{width:`${project.progress}%`}}/></div>
+      <h3>{zablokowany ? projekt.title : <Link to={`/projekty/${projekt.slug}`}>{projekt.title}</Link>}</h3><p>{projekt.description}</p>
+      {bladZapisu && <p role="alert">{bladZapisu}</p>}
+      <div className="project-progress-label"><span>Postęp</span><strong>{projekt.progress}%</strong></div>
+      <div className="progress-track" aria-label={`Postęp: ${projekt.progress}%`}><span style={{width:`${projekt.progress}%`}}/></div>
       <div className="project-card-footer"><span className="project-signal"><Icon name="people" size={13}/>{sygnalSpolecznosciowy}</span></div>
     </div>
   </article>;

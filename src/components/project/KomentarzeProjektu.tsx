@@ -32,8 +32,10 @@ function wczytajKomentarze(projectSlug: string, context: 'project' | 'step', ste
       const staryZapis = localStorage.getItem('pk-comments-v1');
       if (staryZapis) {
         const zmigrowane = normalizujKomentarze(JSON.parse(staryZapis));
-        localStorage.setItem(klucz, JSON.stringify(zmigrowane));
-        localStorage.setItem('pk-project-comments-v2:migrated:po-kapiemu', '1');
+        try {
+          localStorage.setItem(klucz, JSON.stringify(zmigrowane));
+          localStorage.setItem('pk-project-comments-v2:migrated:po-kapiemu', '1');
+        } catch { /* Komentarze pozostają czytelne przy odmowie zapisu migracji. */ }
         return zmigrowane;
       }
     }
@@ -68,7 +70,7 @@ function Komentarz({ wezel, uprawnienia, uzytkownik, odpowiedz, reakcja, zglos, 
   return <div className="komentarz-galaz">
     <article className={`komentarz komentarz--${wezel.stanModeracji}`}>
       {wezel.przypiety && <small><Icon name="pin" size={12}/> Przypięty wątek</small>}
-      <b>{wezel.autor}{wezel.autorProjektu && ' · Autor projektu'}{!wezel.autorProjektu && wezel.czlonekZespolu && ' · Członek zespołu'}{wezel.autorId === uzytkownik?.id && ' · Ty'}</b>
+      <b>{wezel.autor}{wezel.autorProjektu && ' · Autor projektu'}{!wezel.autorProjektu && wezel.czlonekZespolu && ' · Członek zespołu'}{uzytkownik?.id && wezel.autorId === uzytkownik.id && ' · Ty'}</b>
       {wezel.stanModeracji === 'oczekujacy' && <small>Oczekuje na moderację.</small>}
       {wezel.stanModeracji === 'odrzucony' ? <p>Ten komentarz został odrzucony.</p> : <p>{wezel.tresc}</p>}
       <div>
@@ -91,11 +93,13 @@ export function KomentarzeProjektu({ projectSlug, context, stepId, uzytkownik, u
   const [tresc, ustawTresc] = useState('');
   const [odpowiedz, ustawOdpowiedz] = useState<DaneKomentarza>();
   const [wiadomosc, ustawWiadomosc] = useState('');
+  const [bladZapisu, ustawBladZapisu] = useState('');
   const [filtr, ustawFiltr] = useState<'wszystkie' | StanModeracjiKomentarza>('wszystkie');
 
   const zapisz = (nowe: DaneKomentarza[]) => {
     ustawKomentarze(nowe);
-    localStorage.setItem(klucz, JSON.stringify(nowe));
+    try { localStorage.setItem(klucz, JSON.stringify(nowe)); ustawBladZapisu(''); }
+    catch { ustawBladZapisu('Zmiany komentarzy są tylko na tej stronie. Zapis lokalny jest niedostępny.'); }
   };
 
   const dodaj = () => {
@@ -124,12 +128,12 @@ export function KomentarzeProjektu({ projectSlug, context, stepId, uzytkownik, u
     }]);
     ustawTresc('');
     ustawOdpowiedz(undefined);
-    ustawWiadomosc(stanModeracji === 'oczekujacy' ? 'Komentarz przekazano do moderacji.' : 'Komentarz opublikowano.');
+    ustawWiadomosc(stanModeracji === 'oczekujacy' ? 'Komentarz oczekuje na lokalną moderację.' : 'Komentarz dodano lokalnie.');
   };
 
   const widoczne = useMemo(() => komentarze.filter(komentarz => {
     if (filtr !== 'wszystkie' && komentarz.stanModeracji !== filtr) return false;
-    return komentarz.stanModeracji === 'zatwierdzony' || uprawnienia.mozeModerowac || komentarz.autorId === uzytkownik?.id;
+    return komentarz.stanModeracji === 'zatwierdzony' || uprawnienia.mozeModerowac || Boolean(uzytkownik?.id && komentarz.autorId === uzytkownik.id);
   }), [filtr, komentarze, uprawnienia.mozeModerowac, uzytkownik?.id]);
   const drzewo = useMemo(() => zbudujDrzewoKomentarzy(widoczne), [widoczne]);
   const reakcja = (id: string, pole: 'plus' | 'minus') => zapisz(komentarze.map(komentarz => komentarz.id === id ? { ...komentarz, [pole]:komentarz[pole] + 1 } : komentarz));
@@ -138,6 +142,7 @@ export function KomentarzeProjektu({ projectSlug, context, stepId, uzytkownik, u
   const przekroczonyLimit = tresc.length > limitKomentarza;
 
   return <div className="komentarze-projektu">
+    <p>Komentarze i reakcje działają demonstracyjnie w tej przeglądarce. Zgłoszenia nie są wysyłane moderatorom.</p>
     <div className="kompozytor-komentarza">
       {!uprawnienia.mozeKomentowac
         ? <p>{uzytkownik ? 'Twoja rola pozwala czytać komentarze, ale nie pozwala ich publikować.' : 'Zaloguj się, aby dodać komentarz.'}</p>
@@ -148,7 +153,8 @@ export function KomentarzeProjektu({ projectSlug, context, stepId, uzytkownik, u
         </>}
     </div>
     {uprawnienia.mozeModerowac && <label className="filtr-komentarzy">Filtr demonstracyjny<select value={filtr} onChange={zdarzenie => ustawFiltr(zdarzenie.target.value as typeof filtr)}><option value="wszystkie">Wszystkie</option><option value="zatwierdzony">Zatwierdzone</option><option value="oczekujacy">Oczekujące</option><option value="odrzucony">Odrzucone</option></select></label>}
-    <div className="drzewo-komentarzy">{drzewo.map(wezel => <Komentarz key={wezel.id} wezel={wezel} uprawnienia={uprawnienia} uzytkownik={uzytkownik} odpowiedz={ustawOdpowiedz} reakcja={reakcja} zglos={() => ustawWiadomosc('Zgłoszenie zapisano w demonstratorze.')} moderuj={moderuj} przypnij={przypnij}/>)}</div>
+    <div className="drzewo-komentarzy">{drzewo.map(wezel => <Komentarz key={wezel.id} wezel={wezel} uprawnienia={uprawnienia} uzytkownik={uzytkownik} odpowiedz={ustawOdpowiedz} reakcja={reakcja} zglos={() => ustawWiadomosc('To demonstracja zgłoszenia. Nie zostało wysłane ani zapisane.')} moderuj={moderuj} przypnij={przypnij}/>)}</div>
     {wiadomosc && <p className="komunikat-komentarza" role="status">{wiadomosc}</p>}
+    {bladZapisu && <p role="alert">{bladZapisu}</p>}
   </div>;
 }

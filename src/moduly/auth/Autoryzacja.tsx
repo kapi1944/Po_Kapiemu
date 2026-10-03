@@ -1,51 +1,97 @@
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kontekstAutoryzacji, type KontekstAutoryzacji } from './kontekstAutoryzacji';
 import type { Uzytkownik } from './portAutoryzacji';
 import { useAutoryzacja } from './useAutoryzacja';
 
-async function pobierzUzytkownikaSesji() {
-  try {
-    const odpowiedz = await fetch('/api/auth/session', { credentials: 'same-origin' });
-    if (!odpowiedz.ok) return null;
-    const dane = await odpowiedz.json() as { uzytkownik: Uzytkownik | null };
-    return dane.uzytkownik;
-  } catch {
-    return null;
-  }
+const komunikatNiedostepnosci = 'Usługa logowania jest niedostępna. Spróbuj ponownie.';
+
+async function pobierzUzytkownika(odpowiedz: Response, dopuszczalnyGosc: boolean) {
+  const dane = await odpowiedz.json();
+  const osoba = dane?.uzytkownik;
+  if (dopuszczalnyGosc && osoba === null) return null;
+  if (!osoba || typeof osoba.id !== 'string' || !osoba.id || typeof osoba.email !== 'string'
+    || typeof osoba.nazwaWyswietlana !== 'string' || !Array.isArray(osoba.role)
+    || !osoba.role.every((rola: unknown) => typeof rola === 'string')) throw new Error(komunikatNiedostepnosci);
+  return osoba as Uzytkownik;
 }
 
 export function DostawcaAutoryzacji({ children: dzieci }: { children: ReactNode }) {
   const [uzytkownik, ustawUzytkownika] = useState<Uzytkownik | null>(null);
   const [ladowanie, ustawLadowanie] = useState(true);
+  const [bladSesji, ustawBladSesji] = useState('');
+  const [bladWylogowania, ustawBladWylogowania] = useState('');
+  const [wylogowywanie, ustawWylogowywanie] = useState(false);
+  const numerOperacji = useRef(0);
+
+  const ponowSesje = useCallback(async () => {
+    const numer = ++numerOperacji.current;
+    ustawLadowanie(true);
+    ustawBladSesji('');
+    try {
+      const odpowiedz = await fetch('/api/auth/session', { credentials: 'same-origin', signal: AbortSignal.timeout(10000) });
+      if (!odpowiedz.ok) throw new Error(komunikatNiedostepnosci);
+      const osoba = await pobierzUzytkownika(odpowiedz, true);
+      if (numer === numerOperacji.current) ustawUzytkownika(osoba);
+    } catch {
+      if (numer === numerOperacji.current) ustawBladSesji('Nie można sprawdzić sesji. Usługa logowania jest niedostępna.');
+    } finally {
+      if (numer === numerOperacji.current) ustawLadowanie(false);
+    }
+  }, []);
 
   useEffect(() => {
-    void pobierzUzytkownikaSesji().then(ustawUzytkownika).finally(() => ustawLadowanie(false));
-  }, []);
+    const operacje = numerOperacji;
+    void ponowSesje();
+    return () => { operacje.current++; };
+  }, [ponowSesje]);
 
   const wartosc = useMemo<KontekstAutoryzacji>(() => ({
     uzytkownik,
     ladowanie,
+    bladSesji,
+    bladWylogowania,
+    wylogowywanie,
+    ponowSesje,
     zaloguj: async (email, haslo) => {
       try {
         const odpowiedz = await fetch('/api/auth/login', {
           method: 'POST',
           credentials: 'same-origin',
+          signal: AbortSignal.timeout(10000),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, haslo }),
         });
-        if (!odpowiedz.ok) return false;
-        const dane = await odpowiedz.json() as { uzytkownik: Uzytkownik };
-        ustawUzytkownika(dane.uzytkownik);
+        if (odpowiedz.status === 401) return false;
+        if (odpowiedz.status === 429) throw new Error('Zbyt wiele prób logowania. Spróbuj ponownie za kilka minut.');
+        if (!odpowiedz.ok) throw new Error(komunikatNiedostepnosci);
+        const osoba = await pobierzUzytkownika(odpowiedz, false);
+        numerOperacji.current++;
+        ustawUzytkownika(osoba);
+        ustawLadowanie(false);
+        ustawBladSesji('');
+        ustawBladWylogowania('');
         return true;
-      } catch {
-        return false;
+      } catch (blad) {
+        throw new Error(blad instanceof Error && blad.message.startsWith('Zbyt wiele') ? blad.message : komunikatNiedostepnosci);
       }
     },
     wyloguj: async () => {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
-      ustawUzytkownika(null);
+      ustawWylogowywanie(true);
+      ustawBladWylogowania('');
+      try {
+        const odpowiedz = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(10000) });
+        if (odpowiedz.status !== 204) throw new Error();
+        numerOperacji.current++;
+        ustawUzytkownika(null);
+        ustawLadowanie(false);
+        ustawBladSesji('');
+      } catch {
+        ustawBladWylogowania('Nie udało się potwierdzić wylogowania. Spróbuj ponownie.');
+      } finally {
+        ustawWylogowywanie(false);
+      }
     },
-  }), [ladowanie, uzytkownik]);
+  }), [ladowanie, uzytkownik, bladSesji, bladWylogowania, wylogowywanie, ponowSesje]);
 
   return <kontekstAutoryzacji.Provider value={wartosc}>{dzieci}</kontekstAutoryzacji.Provider>;
 }
@@ -77,12 +123,14 @@ export function FormularzLogowania({ zamknij }: { zamknij: () => void }) {
     zdarzenie.preventDefault();
     ustawWysylanie(true);
     ustawBlad('');
-    if (await zaloguj(email, haslo)) {
-      zamknij();
-      return;
+    try {
+      if (await zaloguj(email, haslo)) { zamknij(); return; }
+      ustawBlad('Nieprawidłowy e-mail lub hasło.');
+    } catch (blad) {
+      ustawBlad(blad instanceof Error ? blad.message : komunikatNiedostepnosci);
+    } finally {
+      ustawWysylanie(false);
     }
-    ustawBlad('Nieprawidłowy e-mail lub hasło.');
-    ustawWysylanie(false);
   };
 
   return <dialog

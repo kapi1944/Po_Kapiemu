@@ -23,6 +23,7 @@ export function GlosowanieProjektu({ projectSlug, glosowania, uzytkownik, uprawn
   const identyfikatorUzytkownika = uzytkownik?.id ?? (uprawnienia.mozeGlosowac ? 'dev-user' : 'guest');
   const klucz = kluczGlosow(projectSlug, identyfikatorUzytkownika);
   const [wybory, ustawWybory] = useState<Record<string, string>>(() => wczytajWybory(klucz));
+  const [bladZapisu, ustawBladZapisu] = useState('');
   const glosowanie = useMemo(() => glosowania.find(element => element.aktywne) ?? glosowania[0], [glosowania]);
 
   useEffect(() => {
@@ -38,10 +39,13 @@ export function GlosowanieProjektu({ projectSlug, glosowania, uzytkownik, uprawn
     if (!uprawnienia.mozeGlosowac || wybor || !glosowanie.aktywne) return;
     const nowe = { ...wybory, [glosowanie.id]:opcja };
     ustawWybory(nowe);
-    localStorage.setItem(klucz, JSON.stringify(nowe));
+    try { localStorage.setItem(klucz, JSON.stringify(nowe)); ustawBladZapisu(''); }
+    catch { ustawBladZapisu('Głos jest tylko na tej stronie. Zapis lokalny jest niedostępny.'); }
   };
 
   return <div className="lista-glosowan">
+    <p>Głosowanie demonstracyjne: głos jest lokalny, a wyniki przykładowe.</p>
+    {bladZapisu && <p role="alert">{bladZapisu}</p>}
     <article className="glosowanie-projektu">
       <b>{glosowanie.pytanie}</b>
       {glosowanie.opis && <p>{glosowanie.opis}</p>}
@@ -55,7 +59,7 @@ export function GlosowanieProjektu({ projectSlug, glosowania, uzytkownik, uprawn
         </button>;
       })}</div>
       {!uprawnienia.mozeGlosowac && glosowanie.aktywne && <small>{uzytkownik ? 'Twoja rola nie pozwala głosować.' : 'Zaloguj się, aby oddać głos.'}</small>}
-      {wybor && glosowanie.aktywne && <small>Głos został zapisany i nie można go zmienić.</small>}
+      {wybor && glosowanie.aktywne && <small>Głos został oddany lokalnie i nie można go zmienić na tej stronie.</small>}
       {!glosowanie.aktywne && glosowanie.decyzjaAutora && <p><b>Decyzja autora:</b> {glosowanie.decyzjaAutora}</p>}
     </article>
   </div>;

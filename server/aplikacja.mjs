@@ -61,7 +61,7 @@ function czyZgodnePochodzenie(zadanie) {
   }
 }
 
-export function utworzAplikacje({ pula, konfiguracja }) {
+export function utworzAplikacje({ pula, konfiguracja, katalogFrontendu = path.join(katalogAplikacji, 'dist') }) {
   if (!pula?.query) throw new Error('Fabryka aplikacji wymaga połączenia z bazą.');
 
   const aplikacja = express();
@@ -171,13 +171,13 @@ export function utworzAplikacje({ pula, konfiguracja }) {
     }
   });
 
-  aplikacja.post('/api/auth/logout', async (zadanie, odpowiedz) => {
+  aplikacja.post('/api/auth/logout', async (zadanie, odpowiedz, dalej) => {
     const token = pobierzCiasteczka(zadanie.headers.cookie)[nazwaCiasteczka];
     if (token) {
       try {
         await pula.query('DELETE FROM sesje WHERE hash_tokenu = $1', [hashujToken(token)]);
-      } catch {
-        // Wylogowanie pozostaje idempotentne i nie ujawnia stanu sesji ani bazy.
+      } catch (blad) {
+        return dalej(blad);
       }
     }
     wyczyscCiasteczkoSesji(odpowiedz);
@@ -187,16 +187,20 @@ export function utworzAplikacje({ pula, konfiguracja }) {
   aplikacja.use('/api', (_zadanie, odpowiedz) => odpowiedz.status(404).json({ blad: 'Nie znaleziono zasobu.' }));
 
   if (konfiguracja.czyProdukcja) {
-    aplikacja.use(express.static(path.join(katalogAplikacji, 'dist')));
+    aplikacja.use(express.static(katalogFrontendu));
     aplikacja.use((zadanie, odpowiedz) => {
-      if (zadanie.method === 'GET' && zadanie.accepts('html')) {
-        return odpowiedz.sendFile(path.join(katalogAplikacji, 'dist', 'index.html'));
+      const czyZasob = path.posix.extname(zadanie.path) !== '' || /^\/assets(?:\/|$)/.test(zadanie.path);
+      if (zadanie.method === 'GET' && !czyZasob && zadanie.accepts('html')) {
+        return odpowiedz.sendFile(path.join(katalogFrontendu, 'index.html'));
       }
       return odpowiedz.status(404).json({ blad: 'Nie znaleziono zasobu.' });
     });
   }
 
   aplikacja.use((blad, _zadanie, odpowiedz, _dalej) => {
+    if (blad.type === 'entity.too.large') {
+      return odpowiedz.status(413).json({ blad: 'Żądanie jest zbyt duże.' });
+    }
     if (blad instanceof SyntaxError && 'body' in blad) {
       return odpowiedz.status(400).json({ blad: 'Niepoprawny format JSON.' });
     }
